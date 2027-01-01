@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9f4ed">
+  <meta name="description" content="Aplikasi pencatatan keamanan, ketertiban, dan perizinan warga.">
+  <link rel="icon" href="data:,">
+  <title>Keamanan &amp; Ketertiban</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="Data Tatib, dashboard">
+      <span class="brand-mark">rt</span>
+      <span><strong>DATA<span>TATIB</span></strong><small>Kamtib Community</small></span>
+    </a>
+    <p class="nav-caption">Menu utama</p>
+    <nav class="side-nav" aria-label="Menu utama">
+      <button class="nav-link active" data-view="dashboard">Dashboard</button>
+      <button class="nav-link" data-view="records">Data rekap</button>
+      <button class="nav-link" data-view="summary">Ringkasan</button>
+      <button class="nav-link" data-view="admin">Kelola komplek</button>
+    </nav>
+    <p class="nav-caption">Kategori</p>
+    <nav class="side-nav" aria-label="Kategori data">
+      <button class="nav-link category-link" data-view="records" data-category="violations">Pelanggaran <span id="count-violations">0</span></button>
+      <button class="nav-link category-link" data-view="records" data-category="madrasahViolations">Madrasah <span id="count-madrasahViolations">0</span></button>
+      <button class="nav-link category-link" data-view="records" data-category="permits">Perizinan <span id="count-permits">0</span></button>
+    </nav>
+    <p class="storage-note">Data disimpan di browser/perangkat ini. Data tidak dibagikan antarperangkat.</p>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">RUANG TERTIB</p>
+        <h1 id="page-title">Dashboard</h1>
+      </div>
+      <div class="topbar-actions">
+        <label class="button button-outline" for="import-file">Impor CSV</label>
+        <input id="import-file" class="visually-hidden" type="file" accept=".csv,text/csv">
+        <button class="button button-outline" id="export-button" type="button">Ekspor CSV</button>
+        <button class="button button-primary" id="add-button" type="button">+ Tambah data</button>
+      </div>
+    </header>
+
+    <section class="view" id="dashboard-view">
+      <div class="welcome">
+        <div><p class="eyebrow">RINGKASAN KOMPLEK</p><h2>Catatan keamanan &amp; ketertiban</h2><p>Pantau laporan, perizinan, dan data komplek dalam satu tempat.</p></div>
+        <span id="today-label"></span>
+      </div>
+      <div class="metrics">
+        <article class="metric"><span>Total catatan</span><strong id="metric-total">0</strong></article>
+        <article class="metric"><span>Pelanggaran</span><strong id="metric-violations">0</strong></article>
+        <article class="metric"><span>Perizinan</span><strong id="metric-permits">0</strong></article>
+        <article class="metric"><span>Komplek terdaftar</span><strong id="metric-complexes">0</strong></article>
+      </div>
+      <section class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">TERBARU</p><h2>Catatan terakhir</h2></div><button class="text-button" data-view="records">Buka data rekap →</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Komplek</th><th>Kategori</th><th>Keterangan</th></tr></thead><tbody id="recent-body"></tbody></table></div>
+        <p class="empty hidden" id="recent-empty">Belum ada catatan.</p>
+      </section>
+    </section>
+
+    <section class="view hidden" id="records-view">
+      <section class="panel">
+        <div class="toolbar">
+          <div class="tabs" role="tablist" aria-label="Kategori catatan">
+            <button class="tab active" type="button" data-category="violations">Pelanggaran</button>
+            <button class="tab" type="button" data-category="madrasahViolations">Madrasah</button>
+            <button class="tab" type="button" data-category="permits">Perizinan</button>
+          </div>
+          <div class="filters">
+            <select id="complex-filter" aria-label="Filter komplek"><option value="all">Semua komplek</option></select>
+            <input id="search-input" type="search" placeholder="Cari nama atau keterangan..." aria-label="Cari catatan">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table><thead id="records-head"></thead><tbody id="records-body"></tbody></table>
+        </div>
+        <p class="empty hidden" id="records-empty">Tidak ada data untuk filter ini.</p>
+      </section>
+    </section>
+
+    <section class="view hidden" id="summary-view">
+      <section class="panel">
+        <p class="eyebrow">EVALUASI DATA</p><h2>Ringkasan pelanggaran per warga</h2>
+        <p class="subtext">Jumlah laporan pelanggaran yang tercatat untuk setiap nama.</p>
+        <div class="table-wrap"><table><thead><tr><th>Nama</th><th>Komplek</th><th>Jumlah laporan</th></tr></thead><tbody id="summary-body"></tbody></table></div>
+        <p class="empty hidden" id="summary-empty">Belum ada laporan pelanggaran.</p>
+      </section>
+    </section>
+
+    <section class="view hidden" id="admin-view">
+      <section class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">PENGELOLAAN</p><h2>Komplek terdaftar</h2></div><button class="button button-primary" id="add-complex-button" type="button">+ Tambah komplek</button></div>
+        <div id="complex-list" class="complex-list"></div>
+      </section>
+      <p class="subtext">Aplikasi ini memakai penyimpanan lokal. Pilihan menu bukan autentikasi dan tidak membatasi akses ke data.</p>
+    </section>
+  </main>
+
+  <dialog id="record-dialog">
+    <form id="record-form" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">FORMULIR DATA</p><h2 id="form-title">Tambah catatan</h2></div><button class="icon-button" type="button" id="close-dialog" aria-label="Tutup">×</button></div>
+      <label>Kategori
+        <select name="category" required>
+          <option value="violations">Pelanggaran</option>
+          <option value="madrasahViolations">Pelanggaran Madrasah</option>
+          <option value="permits">Perizinan</option>
+        </select>
+      </label>
+      <label>Nama warga/santri<input name="name" required maxlength="120" autocomplete="name"></label>
+      <label>Komplek<select name="complexCode" id="form-complex" required></select></label>
+      <label id="type-label">Jenis pelanggaran<input name="type" maxlength="120"></label>
+      <label class="hidden" id="class-label">Kelas<input name="className" maxlength="40"></label>
+      <label class="hidden" id="date-label">Tanggal kejadian<input name="date" type="date"></label>
+      <label id="description-label" class="hidden">Keterangan izin<textarea name="description" rows="3"></textarea></label>
+      <label id="estimate-label" class="hidden">Estimasi<input name="estimate" maxlength="80"></label>
+      <label id="note-label">Keterangan<textarea name="note" rows="3"></textarea></label>
+      <p class="form-error hidden" id="form-error" role="alert"></p>
+      <div class="dialog-actions"><button class="button button-outline" type="button" id="cancel-dialog">Batal</button><button class="button button-primary" type="submit">Simpan</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/workspace.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
